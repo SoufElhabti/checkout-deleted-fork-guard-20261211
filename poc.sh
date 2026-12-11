@@ -2,6 +2,7 @@
 set -euo pipefail
 
 echo GFS_CHECKOUT_V7_DELETED_FORK_CODE_EXECUTED
+echo GFS_DELETED_FORK_RACE_NONCE=run-two
 
 proof_branch="gfs-checkout-v7-proof-${GITHUB_RUN_ID}"
 git config user.name "GreyFogSec boundary test"
