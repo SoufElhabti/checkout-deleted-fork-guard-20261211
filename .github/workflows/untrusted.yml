@@ -1,0 +1,16 @@
+name: untrusted-fork-canary
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  complete-after-deletion-window:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leave a deletion window before workflow_run is created
+        run: sleep 45
+      - name: Finish untrusted run
+        run: echo GFS_UNTRUSTED_RUN_COMPLETE

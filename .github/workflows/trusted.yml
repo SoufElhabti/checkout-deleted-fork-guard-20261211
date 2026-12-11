@@ -1,0 +1,38 @@
+name: trusted-workflow-run-checkout
+
+on:
+  workflow_run:
+    workflows:
+      - untrusted-fork-canary
+    types:
+      - completed
+
+permissions:
+  contents: write
+
+jobs:
+  checkout-and-run:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record non-secret event boundary fields
+        shell: bash
+        env:
+          HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_REPOSITORY_NAME: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          printf 'HEAD_REPOSITORY_ID=%s\n' "$HEAD_REPOSITORY_ID"
+          printf 'HEAD_REPOSITORY_NAME=%s\n' "$HEAD_REPOSITORY_NAME"
+          printf 'HEAD_SHA=%s\n' "$HEAD_SHA"
+
+      - name: Checkout triggering fork commit with the default guard
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Execute checked-out canary
+        shell: bash
+        run: bash ./poc.sh
