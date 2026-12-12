@@ -1,4 +1,4 @@
-name: trusted-workflow-run-checkout
+name: trusted-workflow-run-ancestor-checkout
 
 on:
   workflow_run:
@@ -23,16 +23,20 @@ jobs:
           HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id }}
           HEAD_REPOSITORY_NAME: ${{ github.event.workflow_run.head_repository.full_name }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           printf 'HEAD_REPOSITORY_ID=%s\n' "$HEAD_REPOSITORY_ID"
           printf 'HEAD_REPOSITORY_NAME=%s\n' "$HEAD_REPOSITORY_NAME"
           printf 'HEAD_SHA=%s\n' "$HEAD_SHA"
+          printf 'HEAD_BRANCH=%s\n' "$HEAD_BRANCH"
 
-      - name: Checkout triggering fork commit with the default guard
+      - name: Checkout triggering branch name with the default guard
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_branch }}
 
       - name: Execute checked-out canary
         shell: bash
+        env:
+          GFS_SYNTHETIC_SECRET: ${{ secrets.GFS_SYNTHETIC_SECRET }}
         run: bash ./poc.sh
