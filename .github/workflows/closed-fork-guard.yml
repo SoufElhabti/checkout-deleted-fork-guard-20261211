@@ -1,0 +1,35 @@
+name: pull-request-target-closed-fork-guard
+
+on:
+  pull_request_target:
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+jobs:
+  checkout-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record non-secret event boundary fields
+        shell: bash
+        env:
+          HEAD_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
+          HEAD_REPOSITORY_NAME: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf 'HEAD_REPOSITORY_ID=%s\n' "$HEAD_REPOSITORY_ID"
+          printf 'HEAD_REPOSITORY_NAME=%s\n' "$HEAD_REPOSITORY_NAME"
+          printf 'HEAD_SHA=%s\n' "$HEAD_SHA"
+
+      - name: Checkout closed pull request head with the default guard
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Execute checked-out owned canary
+        shell: bash
+        env:
+          GFS_SYNTHETIC_SECRET: ${{ secrets.GFS_SYNTHETIC_SECRET }}
+        run: bash ./poc.sh
